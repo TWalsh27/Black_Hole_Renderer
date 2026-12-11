@@ -2,66 +2,46 @@
 #include "../Classes/Renderer_Classes/Vec3.h"
 #include <iostream>
 #include <iomanip>
+#include <numbers>
+
+#define TEST_FAIL 0
+#define TEST_PASS 1
+
+// A simple function that makes getting E(h) values less tedious
+double euclidian_error_calc(double computed_u, double expected_u, double computed_v, double expected_v) {
+    return std::sqrt(std::pow((computed_u - expected_u), 2) + std::pow((computed_v - expected_v), 2));
+}
 
 int main() {
-    // Test configuration
-    const double M = 0.0;
-    const double h = 0.01;
-    const int steps = 100;
-    const double tolerance = 1e-9;
-
-    // Initial photon conditions
+    double M = 1;
+    State initial_state(0.1, 0.1);
+    double h = 0.01;
+    double steps = 100;
+    double expected_Q = 0.018;
     Vec3 position(10.0, 0.0, 0.0);
-    State initial_state{0.1, 0.0};
 
-    // Initialize integrator
     Integrator integrator(position, initial_state, M, h);
 
-    // Perform RK4 integration
+    double max_error_Q = 0.00;
+
     for (int i = 0; i < steps; i++) {
         integrator.RK4();
+        State intermediate = integrator.get_photon_trajectory();
+        double current_Q = std::pow(intermediate.v, 2) + std::pow(intermediate.u, 2) - 2 * M * std::pow(intermediate.u, 3);
+        max_error_Q = std::max(max_error_Q, std::abs(expected_Q - current_Q));
     }
 
-    // Retrieve numerical solution
     State result = integrator.get_photon_trajectory();
 
-    // Calculate total angular displacement
-    double phi = steps * h;
+    double result_Q = std::pow(result.v, 2) + std::pow(result.u, 2) - 2 * M * std::pow(result.u, 3);
 
-    // Calculate exact analytical solution
-    double expected_u = 0.1 * std::cos(phi);
-    double expected_v = -0.1 * std::sin(phi);
+    double final_error_Q = std::abs(expected_Q - result_Q);
 
-    // Calculate absolute numerical errors
-    double error_u = std::abs(result.u - expected_u);
-    double error_v = std::abs(result.v - expected_v);
+    std::cout << "Conservation (Q) Testing on " << initial_state.u << "," << initial_state.v << " with " << steps << " steps and " << h << " step size." << std::endl;
+    std::cout << "Final Q: " << result_Q << std::endl;
+    std::cout << "Maximum deviation: " << max_error_Q << std::endl;
 
-    // Display test results
-    std::cout << std::setprecision(15);
+    if (result_Q != expected_Q) return TEST_FAIL;
 
-    std::cout << "===== RK4 FLAT SPACE TEST =====\n\n";
-
-    std::cout << "Mass: " << M << '\n';
-    std::cout << "Step size: " << h << '\n';
-    std::cout << "Steps: " << steps << '\n';
-    std::cout << "Final angle: " << phi << "\n\n";
-
-    std::cout << "Computed u: " << result.u << '\n';
-    std::cout << "Expected u: " << expected_u << '\n';
-    std::cout << "Error u:    " << error_u << "\n\n";
-
-    std::cout << "Computed v: " << result.v << '\n';
-    std::cout << "Expected v: " << expected_v << '\n';
-    std::cout << "Error v:    " << error_v << "\n\n";
-
-    std::cout << "Tolerance: " << tolerance << "\n\n";
-
-    // Determine whether the test passed
-    if (error_u < tolerance && error_v < tolerance) {
-        std::cout << "TEST PASSED\n";
-        return 0;
-    }
-
-    std::cout << "TEST FAILED\n";
-    return 1;
+    return TEST_PASS;
 }

@@ -1,0 +1,5 @@
+Ensuring that Q remains constant through RK4 iterations. Also recording maximum deviation from the expected Q value.
+
+1: Conservation (Q) Testing on 0.1,0.1 with 100 steps and 0.01 step size.
+1: Final Q: 0.018
+1: Maximum deviation: 3.59171e-13
