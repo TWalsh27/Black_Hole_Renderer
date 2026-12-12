@@ -1,0 +1,96 @@
+All tests use the same origin of (10,0,0). The only variation is the direction vector for each ray.
+All tests are set to a radius of 1 unless otherwise specified.
+
+Test 1: d = <-1,1,0>
+2: Radius: 10
+2: Orbital Normal: <0,-0,1>
+2: Basis Vector 1: <1,0,0>
+2: Basis Vector 2: <-0,1,0>
+2: Direction Angle: 2.35619
+2: Impact Parameter: 7.90569
+2: u: 0.1
+2: v: 0.0894427
+2: State: (0.1,0.0894427)
+
+Test 2: d = <1,1,0>
+Radius: 10
+2: Orbital Normal: <0,0,1>
+2: Basis Vector 1: <1,0,0>
+2: Basis Vector 2: <0,1,0>
+2: Direction Angle: 0.785398
+2: Impact Parameter: 7.90569
+2: u: 0.1
+2: v: -0.0894427
+2: State: (0.1,-0.0894427)
+
+Test 3: d = <0,1,0>
+2: Radius: 10
+2: Orbital Normal: <0,0,1>
+2: Basis Vector 1: <1,0,0>
+2: Basis Vector 2: <0,1,0>
+2: Direction Angle: 1.5708
+2: Impact Parameter: 11.1803
+2: u: 0.1
+2: v: -0
+2: State: (0.1,-0)
+
+Test 4: d = <-1, 0, 1>
+2: Radius: 10
+2: Orbital Normal: <0,-1,0>
+2: Basis Vector 1: <1,0,0>
+2: Basis Vector 2: <-0,0,1>
+2: Direction Angle: 2.35619
+2: Impact Parameter: 7.90569
+2: u: 0.1
+2: v: 0.0894427
+2: State: (0.1,0.0894427)
+
+
+
+
+The following test is for orthogonality and other properties:
+
+Test 1: r = <3,4,12>, d = <1,-2,3>
+Radius: 13
+2: Basis Vector 1 Magnitude: 1
+2: Basis Vector 2 Magnitude: 1
+2: Orbital Normal Magnitude: 1
+2: e1 dot e2: -5.55112e-17
+2: e1 dot normal: -2.77556e-17
+2: e2 dot normal: 0
+2: e1 cross e2: <0.960427,0.0800356,-0.266785>
+
+
+
+
+The following tests are to ensure verify that the computed impact parameter and initial state are consistent with each other
+
+Test 1: origin: <10,0,0>, d = <-1,1,0>
+2: Initial state: (0.1,0.0894427)
+2: Impact parameter: 7.90569
+2: Q1: 0.016
+2: Q2: 0.016
+
+Test 2: origin: <10,0,0>, d = <1,1,0>
+2: Initial state: (0.1,-0.0894427)
+2: Impact parameter: 7.90569
+2: Q1: 0.016
+2: Q2: 0.016
+
+Test 3: origin: <10,0,0>, d = <0,1,0>
+2: Initial state: (0.1,-0)
+2: Impact parameter: 11.1803
+2: Q1: 0.008
+2: Q2: 0.008
+
+Test 4: origin: <10,0,0>, d = <-1,0,1>
+2: Initial state: (0.1,0.0894427)
+2: Impact parameter: 7.90569
+2: Q1: 0.016
+2: Q2: 0.016
+
+Test 5: origin: <3,4,12>, d = <1,-2,3>
+2: Initial state: (0.07692307692307693,-0.05852007119771762)
+2: Impact parameter: 10.89054158909905
+2: Q1: 0.008431426225020532
+2: Q2: 0.008431426225020532

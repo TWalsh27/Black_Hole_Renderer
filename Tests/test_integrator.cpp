@@ -35,8 +35,6 @@ int main() {
 
     double result_Q = std::pow(result.v, 2) + std::pow(result.u, 2) - 2 * M * std::pow(result.u, 3);
 
-    double final_error_Q = std::abs(expected_Q - result_Q);
-
     std::cout << "Conservation (Q) Testing on " << initial_state.u << "," << initial_state.v << " with " << steps << " steps and " << h << " step size." << std::endl;
     std::cout << "Final Q: " << result_Q << std::endl;
     std::cout << "Maximum deviation: " << max_error_Q << std::endl;
