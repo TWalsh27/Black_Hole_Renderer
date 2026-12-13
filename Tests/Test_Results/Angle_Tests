@@ -1,0 +1,158 @@
+The following tests are based on edits made to the Integrator class in order to increment the angle along the trajectory of a given photon.
+
+Initial conditions for all tests unless stated otherwise:
+Ray ray(Vec3(10,0,0), Vec3(-1,1,0));
+double M = 1;
+Ray_To_Orbital RTO(ray, M);
+State state = RTO.find_state();
+double step_size = 0.01;
+Vec3 e1 = RTO.find_basis_vector_1();
+ec3 e2 = RTO.find_basis_vector_2();
+Vec3 photon_position = (ray.get_origin());
+
+Test 1 initial conditions:
+Angle = 0 radians
+
+Results of test 1:
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 0
+Position: (10,0,0)
+
+Test 2 initial conditions:
+Angle = pi/4 radians
+
+Test 2 results:
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 0.785398
+Position: (7.07107,7.07107,0)
+
+Test 3 initial conditions:
+Angle = pi/2 radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 1.5708
+Position: (6.12323e-16,10,0)
+
+Test 4 initial conditions:
+Angle = 3pi/2 radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 4.71239
+Position: (-1.83697e-15,-10,-0)
+
+Test 5 initial conditions:
+Angle = 2pi radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 6.28319
+Position: (10,-2.44929e-15,0)
+
+
+
+
+The following tests are for flat spacetime trajectories.
+The initial conditions are the following unless stated otherwise:
+Origin: (10, 0, 0)
+Direction: (-1,1,0) / sqrt(2)
+Mass: 0
+Step Size: 0.01
+Steps: 100
+Initial angle: 0
+Initial state: (0.1, 0.1)
+
+Test 1 results:
+Initial position:
+    u: 0.13817732907001726
+    v: -0.030116867882440418
+    angle: 1.0000000000000007
+expected angle: 1
+final angle error: 6.6613381477509392e-16
+position: (3.9102095076273833, 6.0897904921979382, 0)
+Maximum residual: 1.7467804980242363e-10
+
+Test 2 initial conditions:
+Step size: .005
+Steps: 200
+
+Test 2 results:
+Initial position:
+    u: 0.10000000000000001
+    v: 0.10000000000000001
+    angle: 0
+position: (10, 0, 0)
+Final photon state:
+u: 0.13817732906775745
+v: -0.030116867893255347
+angle: 1.0000000000000007
+expected angle: 1
+final angle error: 6.6613381477509392e-16
+position: (3.9102095076913321, 6.0897904922975323, 0)
+Maximum residual: 1.113598102620017e-11
+
+Test 3 initial conditions:
+Step size: 0.0025
+Steps: 400
+
+Test 3 results:
+Initial position:
+    u: 0.10000000000000001
+    v: 0.10000000000000001
+    angle: 0
+position: (10, 0, 0)
+Final photon state:
+u: 0.13817732906761332
+v: -0.030116867893930758
+angle: 0.99999999999998967
+expected angle: 1
+final angle error: 1.0325074129013956e-14
+position: (3.9102095076954786, 6.0897904923038428, 0)
+Maximum residual: 6.7856831265089568e-13
+
+
+
+
+The following tests change the black hole mass (M) to 1:
+
+Test 1 initial conditions: Step size: 0.01, Steps: 100
+Step	   Angle	                X	                 Y	        Z
+0	0	                    10	                0	                0
+10	0.099999999999999992	9.163061360240766	0.91937275687861941	0
+20	0.20000000000000004	    8.4165155440304247	1.7061121647897015	0
+30	0.3000000000000001	    7.7326709303156003	2.3919954250491848	0
+40	0.40000000000000019	    7.0922780595015018	2.9985670689626858	0
+50	0.50000000000000022	    6.4814826090883919	3.5408500872242175	0
+60	0.60000000000000031	    5.8899968041593116	4.0295636147403222	0
+70	0.7000000000000004	    5.3099471782357055	4.4725068091006541	0
+80	0.80000000000000049	    4.7351131808358629	4.8754551029860016	0
+90	0.90000000000000058	    4.1603979584881268	5.2427596756684736	0
+100	1.0000000000000007	    3.5814384207351417	5.5777598618287723	0
+Maximum conservation error: 3.0395130856675223e-13
+
+Note: When comparing with flat spacetime, a black hole with exactly 1 solar mass appears to draw the photon roughly 8.4% closer to the origin.
+
+Test 2 initial conditions: Step size: 0.05, Steps: 200
+Step	     Angle	                X	                Y	        Z
+0	   0	                10	                0	                0
+10	   0.049999999999999996	9.5680479789636443	0.4788014666864619	0
+20	   0.10000000000000002	9.1630613602453224	0.91937275687907705	0
+30	   0.15000000000000005	8.7804656206306184	1.327037586227372	0
+40	   0.20000000000000009	8.416515544040676	1.7061121647917803	0
+50	   0.25000000000000011	8.0681130375543049	2.0601274836376078	0
+60	   0.30000000000000016	7.7326709303316639	2.3919954250541542	0
+70	   0.3500000000000002	7.4080096902005153	2.7041346269030955	0
+80	   0.40000000000000024	7.0922780595229593	2.9985670689717581	0
+90	   0.45000000000000029	6.7838913068305695	3.2769930603567787	0
+100	   0.50000000000000033	6.4814826091145417	3.5408500872385043	0
+110	   0.55000000000000038	6.1838643270611211	3.7913594571877045	0
+120	   0.60000000000000042	5.8899968041893045	4.0295636147608418	0
+130	   0.65000000000000047	5.5989629340909275	4.2563562530823233	0
+140	   0.70000000000000051	5.3099471782686045	4.4725068091283662	0
+150	   0.75000000000000056	5.0222180337747195	4.678680541331814	0
+160	   0.8000000000000006	4.7351131808706617	4.8754551030218334	0
+170	   0.85000000000000064	4.4480267107155731	5.0633343141214366	0
+180	   0.90000000000000069	4.1603979585237454	5.2427596757133603	0
+190	   0.95000000000000073	3.8717015604374581	5.4141200530337663	0
+200	   1.0000000000000007	3.5814384207704015	5.5777598618836857	0
+Maximum conservation error: 1.9047263766225342e-14

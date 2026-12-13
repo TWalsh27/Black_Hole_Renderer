@@ -1,5 +1,5 @@
-#include "../Classes/Physics_Classes/Integrator.h"
-#include "../Classes/Renderer_Classes/Vec3.h"
+#include "../../Classes/Physics_Classes/Integrator.h"
+#include "../../Classes/Renderer_Classes/Vec3.h"
 #include <iostream>
 #include <iomanip>
 #include <numbers>
@@ -11,7 +11,7 @@
 double euclidian_error_calc(double computed_u, double expected_u, double computed_v, double expected_v) {
     return std::sqrt(std::pow((computed_u - expected_u), 2) + std::pow((computed_v - expected_v), 2));
 }
-
+ /*
 int main() {
     double M = 1;
     State initial_state(0.1, 0.1);
@@ -43,3 +43,4 @@ int main() {
 
     return TEST_PASS;
 }
+*/

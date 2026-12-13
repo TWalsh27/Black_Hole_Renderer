@@ -35,7 +35,7 @@ enable_testing()
 
 # Integrator Test
 add_executable(test_integrator
-        Tests/test_integrator.cpp
+        Tests/Test_Scripts/test_integrator.cpp
         Classes/Physics_Classes/Integrator.cpp
         Classes/Renderer_Classes/Vec3.cpp
 )
@@ -44,7 +44,7 @@ add_test(NAME IntegratorTest COMMAND test_integrator)
 
 # Ray To Orbital Test
 add_executable(test_ray_to_orbital
-        Tests/test_ray_to_orbital.cpp
+        Tests/Test_Scripts/test_ray_to_orbital.cpp
         Classes/Physics_Classes/Ray_To_Orbital.cpp
         Classes/Physics_Classes/Integrator.cpp
         Classes/Renderer_Classes/Ray.cpp
@@ -52,3 +52,14 @@ add_executable(test_ray_to_orbital
 )
 
 add_test(NAME RayToOrbitalTest COMMAND test_ray_to_orbital)
+
+# Trajectory Test
+add_executable(test_trajectory
+        Tests/Test_Scripts/test_trajectory.cpp
+        Classes/Physics_Classes/Integrator.cpp
+        Classes/Physics_Classes/Ray_To_Orbital.cpp
+        Classes/Renderer_Classes/Ray.cpp
+        Classes/Renderer_Classes/Vec3.cpp
+)
+
+add_test(NAME TrajectoryTest COMMAND test_trajectory)
