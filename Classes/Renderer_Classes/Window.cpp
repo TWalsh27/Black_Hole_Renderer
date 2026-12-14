@@ -1,8 +1,9 @@
 #include "Window.h"
 #include <iostream>
+#include <utility>
 
-Window::Window(const std::string& title, int width, int height)
-    : title(title), width(width), height(height),
+Window::Window(std::string  title, int width, int height)
+    : title(std::move(title)), width(width), height(height),
       window(nullptr), renderer(nullptr)
 {
 }

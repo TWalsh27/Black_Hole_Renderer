@@ -14,8 +14,8 @@ public:
 
     Scene(const std::vector<Sphere>& sphere_container, const Vec3& light_position);
 
-    const std::vector<Sphere>& get_sphere_container() const;
-    const Vec3& get_light_position() const;
+    [[nodiscard]] const std::vector<Sphere>& get_sphere_container() const;
+    [[nodiscard]] const Vec3& get_light_position() const;
 };
 
 #endif //BLACK_HOLE_RENDERER_SCENE_H

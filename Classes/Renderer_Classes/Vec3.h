@@ -14,21 +14,21 @@ public:
     Vec3();
     Vec3(double x, double y, double z);
 
-    double get_x() const;
-    double get_y() const;
-    double get_z() const;
+    [[nodiscard]] double get_x() const;
+    [[nodiscard]] double get_y() const;
+    [[nodiscard]] double get_z() const;
 
-    double get_length() const;
-    double get_length_squared() const;
+    [[nodiscard]] double get_length() const;
+    [[nodiscard]] double get_length_squared() const;
 
-    Vec3 add_vectors (const Vec3& other) const;
-    Vec3 subtract_vectors (const Vec3& other) const;
-    Vec3 multiply_vector (double scalar) const;
-    Vec3 divide_vector (double scalar) const;
-    Vec3 normalize () const;
-    double dot(const Vec3& other) const;
-    Vec3 cross(const Vec3& other) const;
-    Vec3 reflect(const Vec3& surface) const;
+    [[nodiscard]] Vec3 add_vectors (const Vec3& other) const;
+    [[nodiscard]] Vec3 subtract_vectors (const Vec3& other) const;
+    [[nodiscard]] Vec3 multiply_vector (double scalar) const;
+    [[nodiscard]] Vec3 divide_vector (double scalar) const;
+    [[nodiscard]] Vec3 normalize () const;
+    [[nodiscard]] double dot(const Vec3& other) const;
+    [[nodiscard]] Vec3 cross(const Vec3& other) const;
+    [[nodiscard]] Vec3 reflect(const Vec3& surface) const;
 
     Vec3 operator+(const Vec3& other) const;
     Vec3 operator-(const Vec3& other) const;

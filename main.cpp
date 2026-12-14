@@ -35,7 +35,7 @@ uint32_t get_pixel(const double r, const double g, const double b)
     return pixel;
 }
 
-// Takes in a pair of intersects and determines the closest valid t value
+// Takes in a pair of intersections and determines the closest valid t value
 double get_closest_positive_t(const std::pair<double, double>& intersects)
 {
     double chosen_intersect = -1;

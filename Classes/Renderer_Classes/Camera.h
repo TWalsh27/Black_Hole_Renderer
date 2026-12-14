@@ -20,25 +20,25 @@ public:
 
     // Getters -----------------------
 
-    Vec3 get_position() const;
+    [[nodiscard]] Vec3 get_position() const;
 
-    double get_width() const;
+    [[nodiscard]] double get_width() const;
 
-    double get_height() const;
+    [[nodiscard]] double get_height() const;
 
-    double get_ratio() const;
+    [[nodiscard]] double get_ratio() const;
 
-    double get_vp_height() const;
+    [[nodiscard]] double get_vp_height() const;
 
-    double get_vp_width() const;
+    [[nodiscard]] double get_vp_width() const;
 
-    double get_focal_length() const;
+    [[nodiscard]] double get_focal_length() const;
 
-    double get_fov() const;
+    [[nodiscard]] double get_fov() const;
 
     // Methods --------------------------
 
-    Ray get_ray_for_pixel(double x, double y) const;
+    [[nodiscard]] Ray get_ray_for_pixel(double x, double y) const;
 
 };
 

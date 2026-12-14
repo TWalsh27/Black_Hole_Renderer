@@ -89,7 +89,7 @@ Photon_Status Integrator::check_status(double escape_radius) const {
     if (get_black_hole_mass() > 0 && get_photon_trajectory().u >= 1.0/(2 * get_black_hole_mass()))
         return Photon_Status::CAPTURED;
 
-    // If the photon is traveling with a u less than 1/R(escape), and the particle has a negative v, then it escapes
+    // If the photon is traveling with a .u less than 1/R(escape), and the particle has a negative .v, then it escapes
     if (get_photon_trajectory().u <= 1.0 / escape_radius &&
         get_photon_trajectory().v < 0)
         return Photon_Status::ESCAPED;

@@ -15,10 +15,10 @@ public:
     Ray();
     Ray(const Vec3& origin, const Vec3& direction);
 
-    Vec3 get_origin() const;
-    Vec3 get_direction() const;
+    [[nodiscard]] Vec3 get_origin() const;
+    [[nodiscard]] Vec3 get_direction() const;
 
-    Vec3 at(double t) const;
+    [[nodiscard]] Vec3 at(double t) const;
 };
 
 

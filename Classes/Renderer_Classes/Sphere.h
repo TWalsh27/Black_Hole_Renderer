@@ -17,11 +17,11 @@ private:
 public:
     Sphere(const Vec3& center, double radius, const Material& material);
 
-    Vec3 get_center() const;
-    double get_radius() const;
-    const Material& get_material() const;
+    [[nodiscard]] Vec3 get_center() const;
+    [[nodiscard]] double get_radius() const;
+    [[nodiscard]] const Material& get_material() const;
 
-    std::optional<std::pair<double, double>> ray_sphere_intersection(const Ray& ray) const;
+    [[nodiscard]] std::optional<std::pair<double, double>> ray_sphere_intersection(const Ray& ray) const;
 };
 
 #endif //SPHERE_H
