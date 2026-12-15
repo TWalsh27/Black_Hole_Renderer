@@ -54,6 +54,10 @@ Vec3 Camera::get_world_up() const {
     return world_up;
 }
 
+Vec3 Camera::get_target() const {
+    return target;
+}
+
 Vec3 Camera::get_forward() const {
     return forward;
 }

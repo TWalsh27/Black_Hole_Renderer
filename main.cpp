@@ -286,6 +286,8 @@ int main(int argc, char* argv[]) {
             if (event.type == SDL_EVENT_QUIT)
                 running = false;
         }
+
+        SDL_DestroyTexture(texture);
     }
     return 0;
 }

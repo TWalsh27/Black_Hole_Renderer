@@ -15,10 +15,9 @@ private:
     const double viewport_width = aspect_ratio * viewport_height;
     const double focal_length{};
     const double fov;
-    const Vec3& world_up = Vec3(0,0,1);
-    const Vec3& target;
+    const Vec3 world_up = Vec3(0,0,1);
+    const Vec3 target;
     const Vec3 forward;
-    const Vec3 up;
     const Vec3 right;
     const Vec3 true_up;
 

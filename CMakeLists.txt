@@ -39,6 +39,8 @@ enable_testing()
 add_executable(test_integrator
         Tests/Test_Scripts/test_integrator.cpp
         Classes/Physics_Classes/Integrator.cpp
+        Classes/Physics_Classes/Ray_To_Orbital.cpp
+        Classes/Renderer_Classes/Ray.cpp
         Classes/Renderer_Classes/Vec3.cpp
 )
 
