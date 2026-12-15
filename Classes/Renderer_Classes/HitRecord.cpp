@@ -2,7 +2,7 @@
 
 // Constructors -------------------------
 
-HitRecord::HitRecord() {}
+HitRecord::HitRecord() = default;
 
 HitRecord::HitRecord(bool hit, double t, Vec3 point, Vec3 normal, const Sphere * hit_object) :
     hit(hit), t(t), point(point), normal(normal), hit_object(hit_object) {}

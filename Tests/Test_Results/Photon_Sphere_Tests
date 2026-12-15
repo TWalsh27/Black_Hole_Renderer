@@ -1,0 +1,13 @@
+Testing the circular photon orbit after 1000 steps.
+
+Perfectly circular orbit:
+1: Initial state: 0.333333, 0
+1: Resulting state after 1000 steps: 0.333333, 0
+
+Slightly closer:
+1: Initial state: 0.333433, 0
+1: Resulting state after 1000 steps: 0.360842, 0.0282555
+
+Slightly farther:
+1: Initial state: 0.333233, 0
+1: Resulting state after 1000 steps: 0.307264, -0.0253805

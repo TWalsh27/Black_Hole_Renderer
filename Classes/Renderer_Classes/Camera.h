@@ -3,6 +3,7 @@
 
 #include "Vec3.h"
 #include "Ray.h"
+#include <stdexcept>
 
 class Camera {
 private:
@@ -14,31 +15,46 @@ private:
     const double viewport_width = aspect_ratio * viewport_height;
     const double focal_length{};
     const double fov;
+    const Vec3 world_up = Vec3(0,0,1);
+    const Vec3 target;
+    const Vec3 forward;
+    const Vec3 right;
+    const Vec3 true_up;
 
 public:
-    Camera(const Vec3& position, double image_width, double image_height, double focal_length, double fov);
+    Camera(const Vec3& position, double image_width, double image_height, double focal_length, double fov, const Vec3& world_up, const Vec3& target);
 
     // Getters -----------------------
 
-    Vec3 get_position() const;
+    [[nodiscard]] Vec3 get_position() const;
 
-    double get_width() const;
+    [[nodiscard]] double get_width() const;
 
-    double get_height() const;
+    [[nodiscard]] double get_height() const;
 
-    double get_ratio() const;
+    [[nodiscard]] double get_ratio() const;
 
-    double get_vp_height() const;
+    [[nodiscard]] double get_vp_height() const;
 
-    double get_vp_width() const;
+    [[nodiscard]] double get_vp_width() const;
 
-    double get_focal_length() const;
+    [[nodiscard]] double get_focal_length() const;
 
-    double get_fov() const;
+    [[nodiscard]] double get_fov() const;
+
+    [[nodiscard]] Vec3 get_world_up() const;
+
+    [[nodiscard]] Vec3 get_target() const;
+
+    [[nodiscard]] Vec3 get_forward() const;
+
+    [[nodiscard]] Vec3 get_right() const;
+
+    [[nodiscard]] Vec3 get_true_up() const;
 
     // Methods --------------------------
 
-    Ray get_ray_for_pixel(double x, double y) const;
+    [[nodiscard]] Ray get_ray_for_pixel(double x, double y) const;
 
 };
 

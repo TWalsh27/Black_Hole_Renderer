@@ -1,0 +1,106 @@
+The following tests are to track the trajectory of a photon around a black hole with 1 solar mass (M = 1) in geometrized units.
+
+Initial conditions:
+M = 1
+Step size = 0.01
+Escape radius = 100
+Max steps = 10,000
+Origin = <10,0,0>
+
+Test 1 (Direction: <-1,0.2,0>):
+Photon was captured!
+Final u: 0.501406
+Final v: 0.456845
+Final angle: 0.94
+Final Q: 0.208
+
+Test 2 (Direction: <-1,1,0>):
+Photon escaped!
+Final u: 0.00953347
+Final v: -0.126138
+Final angle: 3.06
+Final Q: 0.016
+
+Test 3 (Direction: <1,0.2,0>):
+Photon escaped!
+Final u: 0.00947872
+Final v: -0.455974
+Final angle: 0.2
+Final Q: 0.208
+
+
+
+
+Additional tests done after changes to source file:
+
+Test 4 (Direction: <-1, 0.5, 0>):
+Initial photon state:
+  u: 0.1
+  v: 0.178885
+  angle: 0
+Final photon state:
+  u: 0.500495
+  v: 0.200619
+  angle: 4.11
+Final Q: 0.04
+Photon status: CAPTURED
+
+Test 5 (Direction: <-1, 0.6, 0>):
+Initial photon state:
+  u: 0.1
+  v: 0.149071
+  angle: 0
+Final photon state:
+  u: 0.00839904
+  v: -0.173646
+  angle: 4.51
+Final Q: 0.0302222
+Photon status: ESCAPED
+
+Test 6 (Direction: <-1, 1, 0>, Max Steps: 10):
+Initial photon state:
+  u: 0.1
+  v: 0.0894427
+  angle: 0
+Final photon state:
+  u: 0.108589
+  v: 0.0822761
+  angle: 0.1
+Final Q: 0.016
+Photon status: UNRESOLVED
+
+Test 7 (Direction: <-1, 1, 0>, Max Steps: -1):
+Initial photon state:
+  u: 0.1
+  v: 0.0894427
+  angle: 0
+Final photon state:
+  u: 0.1
+  v: 0.0894427
+  angle: 0
+Final Q: 0.016
+Photon status: INVALID
+
+Test 8 (Direction: <-1,1,0>, Max Steps: 306):
+Initial photon state:
+  u: 0.1
+  v: 0.0894427
+  angle: 0
+Final photon state:
+  u: 0.00953347
+  v: -0.126138
+  angle: 3.06
+Final Q: 0.016
+Photon status: ESCAPED
+
+Test 9 (Direction: <-1,1,0>, Max Steps: 305):
+Initial photon state:
+  u: 0.1
+  v: 0.0894427
+  angle: 0
+Final photon state:
+  u: 0.0107944
+  v: -0.12604
+  angle: 3.05
+Final Q: 0.016
+Photon status: UNRESOLVED

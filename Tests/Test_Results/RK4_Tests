@@ -1,0 +1,17 @@
+A simple test to ensure the order of convergence correctly crept towards 4.0000.
+
+1: Euclidian norm of state error (Step size .2, 5 steps): 1.3328e-06
+1: Euclidian norm of state error (Step size .1, 10 steps): 8.33251e-08
+1: Order of convergence:3.99957
+
+1: Euclidian norm of state error (Step size .1, 10 steps): 8.33251e-08
+1: Euclidian norm of state error (Step size .05, 20 steps): 5.2082e-09
+1: Order of convergence:3.99989
+
+1: Euclidian norm of state error (Step size .05, 20 steps): 5.2082e-09
+1: Euclidian norm of state error (Step size .025, 40 steps): 3.25519e-10
+1: Order of convergence:3.99997
+
+1: Euclidian norm of state error (Step size .025, 40 steps):0.0301169
+1: Euclidian norm of state error (Step size .0125, 80 steps):0.132544
+1: Order of convergence:-2.13783

@@ -1,0 +1,68 @@
+The following tests are to ensure that changes made to the Camera class are accurate and do not have computational or numerical errors.
+
+Initial conditions unless stated otherwise:
+
+Position = <10,0,0>
+Target = <0,0,0>
+World up = <0,0,1>
+Width = 200
+Height = 150
+FOV = 90.00 degrees
+Focal Length = 90.00
+
+
+
+
+Test set 1:
+Forward vector: <-1,0,0>
+Right vector: <0,1,-0>
+True up vector: <0,0,1>
+
+
+
+
+Test set 2 (Direction test with sample pixel):
+
+2.1:
+Pixel: (100, 75)
+Direction: <-1,0,0>
+
+2.2:
+Pixel = (100, 0)
+Direction: <-0.707107,0,0.707107>
+
+2.3:
+Pixel = (100, 150)
+Direction: <-0.707107,0,-0.707107>
+
+2.4:
+Pixel = (0, 75)
+Direction: <-0.6,-0.8,0>
+
+2.5:
+Pixel = (200, 75)
+Direction: <-0.6,0.8,0>
+
+2.6:
+Pixel = (0, 0)
+Direction: <-0.514496,-0.685994,0.514496>
+
+2.7:
+Pixel = (200, 150)
+Direction: <-0.514496,0.685994,-0.514496>
+
+
+
+
+Test set 3 (Translation invariance, same direction vector for same pixel, different origin):
+Pixel: (0,0)
+Direction 1: <-0.514496, -0.685994, 0.514496>
+Direction 2: <-0.514496, -0.685994, 0.514496>
+
+
+
+
+Test set 4 (Error handling when position == target):
+Target: <10, 0, 0>
+Position: <10, 0, 0>
+Error, target == position.

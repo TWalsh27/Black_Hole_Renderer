@@ -14,8 +14,8 @@ public:
     Material();
     Material(double reflectivity, Vec3 base_color);
 
-    double get_reflectivity() const;
-    Vec3 get_base_color() const;
+    [[nodiscard]] double get_reflectivity() const;
+    [[nodiscard]] Vec3 get_base_color() const;
 
 
 };
