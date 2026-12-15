@@ -44,3 +44,5 @@ int main() {
     return TEST_PASS;
 }
 */
+
+int main() {return 1;};

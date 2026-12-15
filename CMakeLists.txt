@@ -27,6 +27,8 @@ add_executable(Black_Hole_Renderer
         Classes/Physics_Classes/Integrator.h
         Classes/Physics_Classes/Ray_To_Orbital.cpp
         Classes/Physics_Classes/Ray_To_Orbital.h
+        Classes/Physics_Classes/Photon_Tracer.cpp
+        Classes/Physics_Classes/Photon_Tracer.h
 )
 
 target_link_libraries(Black_Hole_Renderer PRIVATE SDL3::SDL3)
@@ -63,3 +65,24 @@ add_executable(test_trajectory
 )
 
 add_test(NAME TrajectoryTest COMMAND test_trajectory)
+
+# Camera Test
+add_executable(test_camera
+        Tests/Test_Scripts/test_camera.cpp
+        Classes/Renderer_Classes/Camera.cpp
+        Classes/Renderer_Classes/Ray.cpp
+        Classes/Renderer_Classes/Vec3.cpp
+)
+
+add_test(NAME CameraTest COMMAND test_camera)
+
+# Photon Tracer Test
+add_executable(test_photon_tracer
+        Tests/Test_Scripts/test_photon_tracer.cpp
+        Classes/Physics_Classes/Photon_Tracer.cpp
+        Classes/Renderer_Classes/Ray.cpp
+        Classes/Renderer_Classes/Vec3.cpp
+        Classes/Physics_Classes/Integrator.cpp
+        Classes/Physics_Classes/Ray_To_Orbital.cpp)
+
+add_test(NAME PhotonTracerTest COMMAND test_photon_tracer)

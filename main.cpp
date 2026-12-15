@@ -6,8 +6,9 @@
 #include "Classes/Renderer_Classes/HitRecord.h"
 #include "Classes/Renderer_Classes/Material.h"
 #include "Classes/Renderer_Classes/Scene.h"
+#include "Classes/Physics_Classes/Photon_Tracer.h"
 #include <iostream>
-#include <ctime>
+#include <chrono>
 #include <vector>
 #include <cfloat>
 #include <SDL3/SDL.h>
@@ -172,69 +173,91 @@ Vec3 trace_ray(const Ray& ray, const Scene& scene, int depth)
 
 int main(int argc, char* argv[]) {
 
-    // start trackers for time calculations
-    std::clock_t start, end;
+    constexpr double WIDTH = 200;
+    constexpr double HEIGHT = 150;
 
-    constexpr int WIDTH = 800, HEIGHT = 600;
+    Vec3 camera_pos(10,0,0);
+    Vec3 camera_target(0,0,0);
+    Vec3 world_up(0,0,1);
+    double focal_length = 90.00;
+    double FOV = 90.00;
+    double mass = 1.00;
+    double step_size = 0.00125;
+    double escape_radius = 100.00;
+    int max_steps = 10000;
+    int samples_per_pixel = 1;
 
-    Camera camera(Vec3(0,0,0), 800, 600, 90, 90);
-
-    // currently testing multiple temporary spheres
-    Material sphere1_material(.3, Vec3(1,0,0));
-    Sphere sphere1(Vec3(0,1,-3), 1, sphere1_material);
-
-    Material sphere2_material(.7, Vec3(0,1,0));
-    Sphere sphere2(Vec3(2,-1,-4), 1, sphere2_material);
-
-    std::vector<Sphere> sphere_container {
-        sphere1,
-        sphere2,
-    };
-
-    Vec3 light_position(-4, -8, 0);
-
-    Scene scene(sphere_container, light_position);
-
-    // initialize depth for recursive reflection limit
-    int depth = 3;
+    Camera camera(camera_pos, WIDTH, HEIGHT, focal_length, FOV, world_up, camera_target);
 
     // Allocate memory for pixel buffer
     std::vector<uint32_t> buffer_mem(WIDTH * HEIGHT);
 
-    // start timer
-    start = std::clock();
+    // Colors
+    constexpr uint32_t CAPTURED_COLOR   = 0xFF000000;
+    constexpr uint32_t ESCAPED_COLOR    = 0xFFB4D9F5;
+    constexpr uint32_t UNRESOLVED_COLOR = 0xFFFF00FF;
+    constexpr uint32_t INVALID_COLOR    = 0xFFFF0000;
+    constexpr uint32_t ACTIVE_COLOR     = 0xFFFFFF00;
 
-    // Render objects and gradient onto frame
+    // For testing purposes.
+    int num_captured = 0;
+    int num_escaped = 0;
+    int num_unresolved = 0;
+    int num_invalid = 0;
+    int num_active = 0;
+
+    const auto render_start_time = std::chrono::high_resolution_clock::now();
+
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
             int index = y * WIDTH + x;
 
-            Vec3 color_sum;
+            Ray ray = camera.get_ray_for_pixel(x + 0.5, y + 0.5);
 
-            for (int j = 0; j < 4; j++)
-            {
-                double offset_x = 0.25 + 0.5 * (j % 2);
-                double offset_y = 0.25 + 0.5 * (static_cast<double>(j) / 2);
+            uint32_t pixel;
 
-                Ray current_ray = camera.get_ray_for_pixel(x + offset_x, y + offset_y);
-
-                color_sum = color_sum + trace_ray(current_ray, scene, depth);
+            Photon_Status status = trace_photon(ray, mass, step_size, escape_radius, max_steps);
+            
+            switch (status) {
+                case Photon_Status::CAPTURED: // Black
+                    pixel = CAPTURED_COLOR;
+                    num_captured++;
+                    break;
+                case Photon_Status::ESCAPED: // Light blue
+                    pixel = ESCAPED_COLOR;
+                    num_escaped++;
+                    break;
+                case Photon_Status::UNRESOLVED: // Magenta
+                    pixel = UNRESOLVED_COLOR;
+                    num_unresolved++;
+                    break;
+                case Photon_Status::INVALID: // Red
+                    pixel = INVALID_COLOR;
+                    num_invalid++;
+                    break;
+                case Photon_Status::ACTIVE: // Yellow
+                    pixel = ACTIVE_COLOR;
+                    num_active++;
+                    break;
             }
-
-            color_sum = color_sum / 4;
-
-            uint32_t pixel = get_pixel(color_sum.get_x(), color_sum.get_y(), color_sum.get_z());
 
             buffer_mem[index] = pixel;
         }
     }
 
-    // end timer and calculate, then print to terminal
-    end = std::clock();
+    const auto render_end_time = std::chrono::high_resolution_clock::now();
+    const std::chrono::duration<double> render_duration = render_end_time - render_start_time;
 
-    double time_taken = static_cast<double>(end - start) / CLOCKS_PER_SEC;
+    const int total_photons = num_captured + num_escaped + num_unresolved + num_invalid + num_active;
 
-    printf ("Image rendered in %lf seconds ", time_taken);
+    std::cout << "Black hole render completed in " << render_duration.count() << " seconds." << std::endl;
+    std::cout << "Photon counters:" << std::endl;
+    std::cout << "  Captured:   " << num_captured << std::endl;
+    std::cout << "  Escaped:    " << num_escaped << std::endl;
+    std::cout << "  Unresolved: " << num_unresolved << std::endl;
+    std::cout << "  Invalid:    " << num_invalid << std::endl;
+    std::cout << "  Active:     " << num_active << std::endl;
+    std::cout << "  Total:      " << total_photons << std::endl;
 
     // The code below is used for the window, and it thus not related to the logic above
 
