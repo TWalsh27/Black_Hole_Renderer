@@ -263,12 +263,18 @@ int main(int argc, char* argv[]) {
 
     Window Test_Window("Test Window", WIDTH, HEIGHT);
 
-    Test_Window.initialize();
+    if (!Test_Window.initialize())
+        return 1;
 
     SDL_Texture * texture = SDL_CreateTexture(Test_Window.getRenderer(),
                                     SDL_PIXELFORMAT_ARGB8888,
                                     SDL_TEXTUREACCESS_STREAMING,
                                     WIDTH, HEIGHT);
+
+    if (!texture) {
+        std::cerr << SDL_GetError() << '\n';
+        return 1;
+    }
 
     SDL_UpdateTexture(texture, nullptr, buffer_mem.data(), WIDTH * sizeof(uint32_t));
 
@@ -286,8 +292,9 @@ int main(int argc, char* argv[]) {
             if (event.type == SDL_EVENT_QUIT)
                 running = false;
         }
-
-        SDL_DestroyTexture(texture);
     }
+
+    SDL_DestroyTexture(texture);
+
     return 0;
 }
