@@ -199,7 +199,7 @@ int main(int argc, char* argv[]) {
     constexpr uint32_t INVALID_COLOR    = 0xFFFF0000;
     constexpr uint32_t ACTIVE_COLOR     = 0xFFFFFF00;
 
-    // For testing purposes.
+    // For testing purposes
     int num_captured = 0;
     int num_escaped = 0;
     int num_unresolved = 0;

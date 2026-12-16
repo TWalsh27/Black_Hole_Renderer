@@ -1,9 +1,7 @@
-
-\documentclass[12pt]{article}
+\documentclass[11pt]{article}
 
 \usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{graphicx}
+
 \usepackage{geometry}
 
 \geometry{margin=1in}
@@ -13,27 +11,25 @@
 
 \numberwithin{equation}{section}
 
-\title{Physics Documentation}
+\title{Black Hole Renderer\\[3pt]\large Schwarzschild Photon Trajectories and Numerical Tests}
 \author{Thomas Walsh}
-\date{\today}
+\date{}
 
 \begin{document}
 
 \maketitle
-\tableofcontents
+{\small\setlength{\parskip}{0pt}\tableofcontents}
 \newpage
 
 \section{Introduction}
 
-The objective of this project is to develop a computational 
-model for rendering black holes.
+The renderer traces a ray from each camera pixel to determine whether
+the corresponding photon path reaches the event horizon or escapes.
+This document derives the orbital equations, describes the numerical
+integration and stopping rules, and reports tests of the solver and camera.
+The final section connects these calculations to the image buffer.
 
-In particular, this document is intended to translate my 
-notes on relevant physical equations into a readable 
-document on GitHub.
-
-Additional documentation can be found within the 
-\texttt{/Docs} directory of the repository.
+Additional documentation is available in the repository's \texttt{/Docs} directory.
 
 \newpage
 
@@ -48,8 +44,8 @@ The Schwarzschild radius is defined as
     \label{eq:schwarzschild_radius}
 \end{equation}
 
-where $G$ is the gravitational constant, 
-$M$ is the mass of the black hole, and 
+where $G$ is the gravitational constant,
+$M$ is the mass of the black hole, and
 $c$ is the speed of light.
 
 We introduce the reciprocal radial coordinate $u$, defined as
@@ -58,8 +54,8 @@ We introduce the reciprocal radial coordinate $u$, defined as
     u = \frac{1}{r}
 \end{equation}
 
-Using this substitution, the Schwarzschild null geodesic 
-orbit equation can be expressed in geometrized units 
+Using this substitution, the Schwarzschild null geodesic
+orbit equation can be expressed in geometrized units
 ($G = c = 1$) as
 
 \begin{equation}
@@ -67,14 +63,14 @@ orbit equation can be expressed in geometrized units
     \label{eq:orbit}
 \end{equation}
 
-where $\phi$ is the angular coordinate in the plane of 
-the photon's trajectory. This equation assumes a 
-non-rotating, uncharged black hole and a photon with 
+where $\phi$ is the angular coordinate in the plane of
+the photon's trajectory. This equation assumes a
+non-rotating, uncharged black hole and a photon with
 nonzero angular momentum.
 
 \subsection{Flat Spacetime}
 
-With a mass of zero ($M = 0$), we get the simplified 
+With a mass of zero ($M = 0$), we get the simplified
 equation
 
 \begin{equation}
@@ -85,19 +81,19 @@ equation
     u'' = -u
 \end{equation}
 
-In order to satisfy this equation, we use both sine and 
-cosine as independent solutions. Since the differential 
-equation is both linear and homogeneous, we take a linear 
+In order to satisfy this equation, we use both sine and
+cosine as independent solutions. Since the differential
+equation is both linear and homogeneous, we take a linear
 combination of our independent solutions.
 
 \begin{equation}
     u(\phi) = A\cos(\phi) + B\sin(\phi)
 \end{equation}
 
-where $A$ and $B$ are arbitrary constants determined by 
+where $A$ and $B$ are arbitrary constants determined by
 the initial state of the photon.
 
-Using the reciprocal radial coordinate and the 
+Using the reciprocal radial coordinate and the
 polar-to-Cartesian coordinate transformations, we obtain
 
 \begin{equation}
@@ -108,26 +104,26 @@ polar-to-Cartesian coordinate transformations, we obtain
     Ax + By = 1
 \end{equation}
 
-This demonstrates that the photon follows a straight-line 
+This demonstrates that the photon follows a straight-line
 trajectory in flat spacetime.
 
 \subsection{Characteristic Schwarzschild Quantities}
 
-In geometrized units ($G = c = 1$), equation 
+In geometrized units ($G = c = 1$), equation
 \eqref{eq:schwarzschild_radius} becomes
 
 \begin{equation}
     r_s = 2M
 \end{equation}
 
-For this implementation, we normalize the mass of the 
+For this implementation, we normalize the mass of the
 black hole to one ($M = 1$), giving us
 
 \begin{equation}
     r_s = 2
 \end{equation}
 
-Next, we utilize known equations in Schwarzschild 
+Next, we utilize known equations in Schwarzschild
 spacetime to define
 
 \begin{gather}
@@ -137,14 +133,14 @@ spacetime to define
     b_c = 3\sqrt{3}M = 3\sqrt{3}
 \end{gather}
 
-The event horizon defines the boundary from within which 
+The event horizon defines the boundary from within which
 light cannot escape to infinity.
 
-The photon sphere defines the radius at which photons 
+The photon sphere defines the radius at which photons
 can maintain unstable circular orbits.
 
-The critical impact parameter defines the threshold 
-between photon capture and escape for photons incoming 
+The critical impact parameter defines the threshold
+between photon capture and escape for photons incoming
 from infinity.
 
 \newpage
@@ -153,14 +149,14 @@ from infinity.
 
 \subsection{Conversion to a First-Order ODE System}
 
-We begin by introducing new variables to reduce equation 
-\eqref{eq:orbit} into a system of first-order ordinary 
+We begin by introducing new variables to reduce equation
+\eqref{eq:orbit} into a system of first-order ordinary
 differential equations.
 
 \begin{equation}
     y_1 = u
     \qquad
-    y_2 = \frac{du}{d\phi}
+    y_2 = v = \frac{du}{d\phi}
 \end{equation}
 
 From these definitions, we obtain
@@ -196,15 +192,23 @@ giving us
     \end{pmatrix}
 \end{equation}
 
-This is the first-order ODE system that will be 
-numerically integrated.
+This is the first-order ODE system that will be
+numerically integrated. A useful consistency check is the conserved quantity
+\begin{equation}
+    Q=v^2+u^2-2Mu^3=\frac{1}{b^2}.
+\end{equation}
+Here $b$ is the impact parameter. Differentiating gives
+$dQ/d\phi=2v(v'+u-3Mu^2)=0$ by \eqref{eq:orbit}.
+The ray conversion test compares the two expressions for $Q$.
+The conservation test measures drift during integration.
 
+\newpage
 \subsection{Fourth-Order Runge-Kutta (RK4)}
 
-The fourth-order Runge-Kutta method approximates the 
-solution of a differential equation by evaluating its 
-derivative at four stages within a given step. These 
-evaluations are then combined using a weighted average 
+The fourth-order Runge-Kutta method approximates the
+solution of a differential equation by evaluating its
+derivative at four stages within a given step. These
+evaluations are then combined using a weighted average
 to approximate the next state of the system.
 
 Let $h = \Delta\phi$ denote the angular step size.
@@ -242,17 +246,11 @@ We also advance our angular coordinate
     \phi_{n+1} = \phi_n + h
 \end{equation}
 
-\subsection{Justification}
+\subsection{Choice of Integrator}
+RK4 requires four evaluations of the derivative per step.
+For a smooth solution over a fixed angular interval, the global errors
+of three common explicit methods scale as follows.
 
-It is important to note that there are several numerical 
-methods that we could have chosen to work with in 
-Section 3.2. However, methods such as Euler's method 
-and second-order Runge-Kutta (RK2) generally provide 
-lower accuracy than RK4 for sufficiently small step 
-sizes.
-
-Under suitable smoothness conditions, the global 
-truncation errors of these methods are
 
 \begin{gather}
     \text{Euler's Method:} \quad O(h) \\
@@ -260,18 +258,838 @@ truncation errors of these methods are
     \text{RK4:} \quad O(h^4)
 \end{gather}
 
-RK4 provides a balance between computational cost and 
-numerical accuracy. However, the angular step size must 
-still be chosen carefully to maintain numerical accuracy 
-and stability, particularly for trajectories near the 
+RK4 provides a balance between computational cost and
+numerical accuracy. However, the angular step size must
+still be chosen carefully to maintain numerical accuracy
+and stability, particularly for trajectories near the
 critical impact parameter.
 
+\newpage
+\subsection{Photon Status}
+The escape radius $R_{\mathrm{esc}}$ is a numerical cutoff chosen before
+tracing. We place it outside the photon sphere. Since
+$v=du/d\phi=-r^{-2}\,dr/d\phi$, an outward ray has $v<0$ when
+$\phi$ increases along the ray.
+
+\begin{description}
+    \item[Invalid.] Reject nonfinite state components, angles, masses or
+    escape radii, as well as $M<0$ or $R_{\mathrm{esc}}\leq 3M$.
+    \item[Captured.] For $M>0$, the ray has reached or crossed the horizon
+    when $u\geq 1/(2M)$.
+    \item[Escaped.] The ray has reached the outer cutoff on its outward
+    path when $u\leq 1/R_{\mathrm{esc}}$ and $v<0$.
+    \item[Active.] The state is valid and neither boundary condition holds.
+    \item[Unresolved.] The step limit has been reached while the ray is
+    still active.
+\end{description}
+
+\subsection{Integrating a Photon}\label{sec:loop}
+\begin{enumerate}
+    \item Validate the angular step size and step limit. Initialize the
+    completed step count to zero.
+    \item Classify the current state. Return immediately if it is invalid,
+    captured or escaped.
+    \item If the step limit has been reached, return unresolved.
+    \item Advance the state by one RK4 step, increase $\phi$ by $h$,
+    increment the counter and return to step 2.
+\end{enumerate}
+Checking the state before the limit allows a ray to escape on the last
+permitted step. Trajectory tests 8 and 9 illustrate this distinction.
 \newpage
 
 \section{Numerical Results}
 
+The \texttt{Tests} directory contains the automated test drivers.
+The results below use geometrized units. Setting $M=1$ fixes the mass
+scale without specifying a physical mass in solar units.
+
+\subsection{Test 1: RK4 Convergence}
+For a fixed final angle, let $E(h)$ denote the Euclidean norm of the
+state error. Halving the step size gives the observed order
+\[
+    p=\log_2\!\left(\frac{E(h)}{E(h/2)}\right).
+\]
+Each row after the first compares the current error with the preceding one.
+\begin{center}
+\begin{tabular}{rrrr}
+\hline
+$h$ & Steps & $E(h)$ & $p$\\
+\hline
+0.2   &  5 & $1.3328\times10^{-6}$   & ---\\
+0.1   & 10 & $8.33251\times10^{-8}$  & 3.99957\\
+0.05  & 20 & $5.2082\times10^{-9}$   & 3.99989\\
+0.025 & 40 & $3.25519\times10^{-10}$ & 3.99997\\
+\hline
+\end{tabular}
+\end{center}
+The error decreases by a factor of approximately 16 at each refinement,
+consistent with fourth-order convergence.
+
+\textbf{Conflicting measurement.} A separate recorded comparison gives
+$E(0.025)=0.0301169$ (40 steps) and $E(0.0125)=0.132544$ (80 steps),
+with $p=-2.13783$. The two values at $h=0.025$ disagree.
+This pair is excluded from the convergence estimate pending verification
+of the initial state, reference solution and error calculation.
+
+\subsection{Test 2: Ray-to-Orbit Conversion}
+The first four rays share the origin $(10,0,0)$ and initial radius $r=10$.
+Only the direction varies. The direction angle is measured from the
+outward radial vector.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1: d = <-1,1,0>
+Radius: 10
+Orbital Normal: <0,-0,1>
+Basis Vector 1: <1,0,0>
+Basis Vector 2: <-0,1,0>
+Direction Angle: 2.35619
+Impact Parameter: 7.90569
+u: 0.1
+v: 0.0894427
+State: (0.1,0.0894427)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2: d = <1,1,0>
+Radius: 10
+Orbital Normal: <0,0,1>
+Basis Vector 1: <1,0,0>
+Basis Vector 2: <0,1,0>
+Direction Angle: 0.785398
+Impact Parameter: 7.90569
+u: 0.1
+v: -0.0894427
+State: (0.1,-0.0894427)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3: d = <0,1,0>
+Radius: 10
+Orbital Normal: <0,0,1>
+Basis Vector 1: <1,0,0>
+Basis Vector 2: <0,1,0>
+Direction Angle: 1.5708
+Impact Parameter: 11.1803
+u: 0.1
+v: -0
+State: (0.1,-0)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 4: d = <-1, 0, 1>
+Radius: 10
+Orbital Normal: <0,-1,0>
+Basis Vector 1: <1,0,0>
+Basis Vector 2: <-0,0,1>
+Direction Angle: 2.35619
+Impact Parameter: 7.90569
+u: 0.1
+v: 0.0894427
+State: (0.1,0.0894427)
+\end{verbatim}
+\end{minipage}
+
+The next case checks that the orbital basis is orthonormal and right-handed.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1: r = <3,4,12>, d = <1,-2,3>
+Radius: 13
+Basis Vector 1 Magnitude: 1
+Basis Vector 2 Magnitude: 1
+Orbital Normal Magnitude: 1
+e1 dot e2: -5.55112e-17
+e1 dot normal: -2.77556e-17
+e2 dot normal: 0
+e1 cross e2: <0.960427,0.0800356,-0.266785>
+\end{verbatim}
+\end{minipage}
+
+The next five cases compare $Q_1$ and $Q_2$ for the same ray using the initial state and impact parameter.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1: origin: <10,0,0>, d = <-1,1,0>
+Initial state: (0.1,0.0894427)
+Impact parameter: 7.90569
+Q1: 0.016
+Q2: 0.016
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2: origin: <10,0,0>, d = <1,1,0>
+Initial state: (0.1,-0.0894427)
+Impact parameter: 7.90569
+Q1: 0.016
+Q2: 0.016
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3: origin: <10,0,0>, d = <0,1,0>
+Initial state: (0.1,-0)
+Impact parameter: 11.1803
+Q1: 0.008
+Q2: 0.008
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 4: origin: <10,0,0>, d = <-1,0,1>
+Initial state: (0.1,0.0894427)
+Impact parameter: 7.90569
+Q1: 0.016
+Q2: 0.016
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 5: origin: <3,4,12>, d = <1,-2,3>
+Initial state: (0.07692307692307693,-0.05852007119771762)
+Impact parameter: 10.89054158909905
+Q1: 0.008431426225020532
+Q2: 0.008431426225020532
+\end{verbatim}
+\end{minipage}
+
+\subsection{Test 3: Trajectory}
+
+These runs classify trajectories for $M=1$.
+
+Initial conditions:
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+M = 1
+Step size = 0.01
+Escape radius = 100
+Max steps = 10,000
+Origin = <10,0,0>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1 (Direction: <-1,0.2,0>):
+Photon was captured!
+Final u: 0.501406
+Final v: 0.456845
+Final angle: 0.94
+Final Q: 0.208
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2 (Direction: <-1,1,0>):
+Photon escaped!
+Final u: 0.00953347
+Final v: -0.126138
+Final angle: 3.06
+Final Q: 0.016
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3 (Direction: <1,0.2,0>):
+Photon escaped!
+Final u: 0.00947872
+Final v: -0.455974
+Final angle: 0.2
+Final Q: 0.208
+\end{verbatim}
+\end{minipage}
+
+Tests 4--9 check capture, escape and the step limit after a source change.\nopagebreak[4]
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 4 (Direction: <-1, 0.5, 0>):
+Initial photon state:
+ u: 0.1
+ v: 0.178885
+ angle: 0
+Final photon state:
+ u: 0.500495
+ v: 0.200619
+ angle: 4.11
+Final Q: 0.04
+Photon status: CAPTURED
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 5 (Direction: <-1, 0.6, 0>):
+Initial photon state:
+ u: 0.1
+ v: 0.149071
+ angle: 0
+Final photon state:
+ u: 0.00839904
+ v: -0.173646
+ angle: 4.51
+Final Q: 0.0302222
+Photon status: ESCAPED
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 6 (Direction: <-1, 1, 0>, Max Steps: 10):
+Initial photon state:
+ u: 0.1
+ v: 0.0894427
+ angle: 0
+Final photon state:
+ u: 0.108589
+ v: 0.0822761
+ angle: 0.1
+Final Q: 0.016
+Photon status: UNRESOLVED
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 7 (Direction: <-1, 1, 0>, Max Steps: -1):
+Initial photon state:
+ u: 0.1
+ v: 0.0894427
+ angle: 0
+Final photon state:
+ u: 0.1
+ v: 0.0894427
+ angle: 0
+Final Q: 0.016
+Photon status: INVALID
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 8 (Direction: <-1,1,0>, Max Steps: 306):
+Initial photon state:
+ u: 0.1
+ v: 0.0894427
+ angle: 0
+Final photon state:
+ u: 0.00953347
+ v: -0.126138
+ angle: 3.06
+Final Q: 0.016
+Photon status: ESCAPED
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 9 (Direction: <-1,1,0>, Max Steps: 305):
+Initial photon state:
+ u: 0.1
+ v: 0.0894427
+ angle: 0
+Final photon state:
+ u: 0.0107944
+ v: -0.12604
+ angle: 3.05
+Final Q: 0.016
+Photon status: UNRESOLVED
+\end{verbatim}
+\end{minipage}
+
+\subsection{Test 4: Conservation}
+
+This test records the final $Q$ and the maximum absolute deviation from its initial value over 100 RK4 steps.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+1: Conservation (Q) at (0.1, 0.1), 100 steps of size 0.01.
+1: Final Q: 0.018
+1: Maximum deviation: 3.59171e-13
+\end{verbatim}
+\end{minipage}
+
+\subsection{Test 5: Angle Along the Trajectory}
+
+The first five cases check the conversion from orbital angle to position at a fixed radius of 10.
+
+The position tests use this setup.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Ray ray(Vec3(10,0,0), Vec3(-1,1,0));
+double M = 1;
+Ray_To_Orbital RTO(ray, M);
+State state = RTO.find_state();
+double step_size = 0.01;
+Vec3 e1 = RTO.find_basis_vector_1();
+Vec3 e2 = RTO.find_basis_vector_2();
+Vec3 photon_position = (ray.get_origin());
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1 initial conditions:
+Angle = 0 radians
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Results of test 1:
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 0
+Position: (10,0,0)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2 initial conditions:
+Angle = pi/4 radians
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2 results:
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 0.785398
+Position: (7.07107,7.07107,0)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3 initial conditions:
+Angle = pi/2 radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 1.5708
+Position: (6.12323e-16,10,0)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 4 initial conditions:
+Angle = 3pi/2 radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 4.71239
+Position: (-1.83697e-15,-10,-0)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 5 initial conditions:
+Angle = 2pi radians
+Basis 1: <1,0,0>
+Basis 2: <-0,1,0>
+Angle: 6.28319
+Position: (10,-2.44929e-15,0)
+\end{verbatim}
+\end{minipage}
+
+\subsubsection*{Flat spacetime}
+
+The following defaults apply unless a test specifies otherwise.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Origin: (10, 0, 0)
+Direction: (-1,1,0) / sqrt(2)
+Mass: 0
+Step Size: 0.01
+Steps: 100
+Initial angle: 0
+Initial state: (0.1, 0.1)
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 1 results:
+Final photon state:
+   u: 0.13817732907001726
+   v: -0.030116867882440418
+   angle: 1.0000000000000007
+expected angle: 1
+final angle error: 6.6613381477509392e-16
+position: (3.9102095076273833, 6.0897904921979382, 0)
+Maximum residual: 1.7467804980242363e-10
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2 initial conditions:
+Step size: .005
+Steps: 200
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 2 results:
+Initial position:
+   u: 0.10000000000000001
+   v: 0.10000000000000001
+   angle: 0
+position: (10, 0, 0)
+Final photon state:
+u: 0.13817732906775745
+v: -0.030116867893255347
+angle: 1.0000000000000007
+expected angle: 1
+final angle error: 6.6613381477509392e-16
+position: (3.9102095076913321, 6.0897904922975323, 0)
+Maximum residual: 1.113598102620017e-11
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3 initial conditions:
+Step size: 0.0025
+Steps: 400
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Test 3 results:
+Initial position:
+   u: 0.10000000000000001
+   v: 0.10000000000000001
+   angle: 0
+position: (10, 0, 0)
+Final photon state:
+u: 0.13817732906761332
+v: -0.030116867893930758
+angle: 0.99999999999998967
+expected angle: 1
+final angle error: 1.0325074129013956e-14
+position: (3.9102095076954786, 6.0897904923038428, 0)
+Maximum residual: 6.7856831265089568e-13
+\end{verbatim}
+\end{minipage}
+
+\subsubsection*{Schwarzschild trajectories with $M=1$}
+
+\textbf{Test 1.} The solver takes 100 steps of size $h=0.01$.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrr}\hline
+Step & Angle & X & Y & Z\\
+0 & 0 & 10 & 0 & 0\\
+10 & 0.099999999999999992 & 9.163061360240766 & 0.91937275687861941 & 0\\
+20 & 0.20000000000000004 & 8.4165155440304247 & 1.7061121647897015 & 0\\
+30 & 0.3000000000000001 & 7.7326709303156003 & 2.3919954250491848 & 0\\
+40 & 0.40000000000000019 & 7.0922780595015018 & 2.9985670689626858 & 0\\
+50 & 0.50000000000000022 & 6.4814826090883919 & 3.5408500872242175 & 0\\
+60 & 0.60000000000000031 & 5.8899968041593116 & 4.0295636147403222 & 0\\
+70 & 0.7000000000000004 & 5.3099471782357055 & 4.4725068091006541 & 0\\
+80 & 0.80000000000000049 & 4.7351131808358629 & 4.8754551029860016 & 0\\
+90 & 0.90000000000000058 & 4.1603979584881268 & 5.2427596756684736 & 0\\
+100 & 1.0000000000000007 & 3.5814384207351417 & 5.5777598618287723 & 0\\\hline\end{tabular}\end{center}
+
+Maximum conservation error: $3.0395130856675223\times10^{-13}$.
+
+At $\phi=1$ radian, the flat trajectory has $r\approx7.2371$ and
+the $M=1$ trajectory has $r\approx6.6286$. The latter radius is about
+$8.4\%$ smaller at the same orbital angle.
+
+\par\medskip
+\textbf{Test 2.} The recorded angles imply $h=0.005$ over 200 steps
+($\Delta\phi=1$ radian). The original run label gives $0.05$.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{rrrrr}\hline
+Step & Angle & X & Y & Z\\
+0 & 0 & 10 & 0 & 0\\
+10 & 0.049999999999999996 & 9.5680479789636443 & 0.4788014666864619 & 0\\
+20 & 0.10000000000000002 & 9.1630613602453224 & 0.91937275687907705 & 0\\
+30 & 0.15000000000000005 & 8.7804656206306184 & 1.327037586227372 & 0\\
+40 & 0.20000000000000009 & 8.416515544040676 & 1.7061121647917803 & 0\\
+50 & 0.25000000000000011 & 8.0681130375543049 & 2.0601274836376078 & 0\\
+60 & 0.30000000000000016 & 7.7326709303316639 & 2.3919954250541542 & 0\\
+70 & 0.3500000000000002 & 7.4080096902005153 & 2.7041346269030955 & 0\\
+80 & 0.40000000000000024 & 7.0922780595229593 & 2.9985670689717581 & 0\\
+90 & 0.45000000000000029 & 6.7838913068305695 & 3.2769930603567787 & 0\\
+100 & 0.50000000000000033 & 6.4814826091145417 & 3.5408500872385043 & 0\\
+110 & 0.55000000000000038 & 6.1838643270611211 & 3.7913594571877045 & 0\\
+120 & 0.60000000000000042 & 5.8899968041893045 & 4.0295636147608418 & 0\\
+130 & 0.65000000000000047 & 5.5989629340909275 & 4.2563562530823233 & 0\\
+140 & 0.70000000000000051 & 5.3099471782686045 & 4.4725068091283662 & 0\\
+150 & 0.75000000000000056 & 5.0222180337747195 & 4.678680541331814 & 0\\
+160 & 0.8000000000000006 & 4.7351131808706617 & 4.8754551030218334 & 0\\
+170 & 0.85000000000000064 & 4.4480267107155731 & 5.0633343141214366 & 0\\
+180 & 0.90000000000000069 & 4.1603979585237454 & 5.2427596757133603 & 0\\
+190 & 0.95000000000000073 & 3.8717015604374581 & 5.4141200530337663 & 0\\
+200 & 1.0000000000000007 & 3.5814384207704015 & 5.5777598618836857 & 0\\\hline\end{tabular}\end{center}
+
+Maximum conservation error: $1.9047263766225342\times10^{-14}$.
+
+\subsection{Test 6: Camera}
+
+These cases check the camera basis, ray directions, translation invariance and rejection of coincident camera and target positions. Samples at $x=W$ or $y=H$ refer to viewport boundaries outside the zero-based pixel index range.
+
+Initial conditions unless stated otherwise:
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Position = <10,0,0>
+Target = <0,0,0>
+World up = <0,0,1>
+Width = 200
+Height = 150
+FOV = 90.00 degrees
+Focal Length = 90.00
+\end{verbatim}
+\end{minipage}
+
+Test set 1:
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Forward vector: <-1,0,0>
+Right vector: <0,1,-0>
+True up vector: <0,0,1>
+\end{verbatim}
+\end{minipage}
+
+Test set 2 (Direction test with sample pixel):
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.1:
+Pixel: (100, 75)
+Direction: <-1,0,0>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.2:
+Pixel = (100, 0)
+Direction: <-0.707107,0,0.707107>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.3:
+Pixel = (100, 150)
+Direction: <-0.707107,0,-0.707107>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.4:
+Pixel = (0, 75)
+Direction: <-0.6,-0.8,0>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.5:
+Pixel = (200, 75)
+Direction: <-0.6,0.8,0>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.6:
+Pixel = (0, 0)
+Direction: <-0.514496,-0.685994,0.514496>
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+2.7:
+Pixel = (200, 150)
+Direction: <-0.514496,0.685994,-0.514496>
+\end{verbatim}
+\end{minipage}
+
+Test set 3 (Translation invariance, same direction vector for same pixel, different origin):
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Pixel: (0,0)
+Direction 1: <-0.514496, -0.685994, 0.514496>
+Direction 2: <-0.514496, -0.685994, 0.514496>
+\end{verbatim}
+\end{minipage}
+
+Test set 4 (Error handling when position == target):
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Target: <10, 0, 0>
+Position: <10, 0, 0>
+Error, target == position.
+\end{verbatim}
+\end{minipage}
+
+\subsection{Test 7: Photon Sphere}
+
+At $M=1$, the circular solution is $u=1/3$, $v=0$. After 1,000 steps the circular case remains unchanged at the displayed precision. The perturbed rays move away from the circular orbit in opposite directions.
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Perfectly circular orbit:
+1: Initial state: 0.333333, 0
+1: Resulting state after 1000 steps: 0.333333, 0
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Slightly closer:
+1: Initial state: 0.333433, 0
+1: Resulting state after 1000 steps: 0.360842, 0.0282555
+\end{verbatim}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+Slightly farther:
+1: Initial state: 0.333233, 0
+1: Resulting state after 1000 steps: 0.307264, -0.0253805
+\end{verbatim}
+\end{minipage}
+
 \newpage
 
-\section{Integration with Ray Tracer}
+\section{Integration with the Ray Tracer}
+\subsection{Generating an Orbital Trajectory}\label{sec:convert}
+Let $\mathbf r$ point from the black hole to the ray origin and let
+$\mathbf d$ be the ray direction in the local frame of a static observer.
+For $r>2M$ and $\mathbf d\ne\mathbf 0$, define
+\begin{equation}
+    r=\lVert\mathbf r\rVert,\qquad
+    \mathbf e_1=\frac{\mathbf r}{r},\qquad
+    \hat{\mathbf d}=\frac{\mathbf d}{\lVert\mathbf d\rVert}.
+\end{equation}
+The launch angle $\alpha$ measures the direction relative to the outward
+radial vector. The orbital angle $\phi$ starts at zero at the ray origin.
+\begin{equation}
+    \cos\alpha=\mathbf e_1\cdot\hat{\mathbf d},\qquad
+    \sin\alpha=\lVert\mathbf e_1\times\hat{\mathbf d}\rVert,
+    \qquad 0\leq\alpha\leq\pi.
+\end{equation}
+For a nonradial ray, the orbital normal and second basis vector are
+\begin{equation}
+    \mathbf n=\frac{\mathbf e_1\times\hat{\mathbf d}}{\sin\alpha},
+    \qquad \mathbf e_2=\mathbf n\times\mathbf e_1.
+\end{equation}
+With $F=1-2M/r$, the impact parameter and initial state are
+\begin{equation}
+    b=\frac{r\sin\alpha}{\sqrt F},\qquad
+    u_0=\frac1r,\qquad
+    v_0=-\frac{\sqrt F}{r}\frac{\cos\alpha}{\sin\alpha}.
+\end{equation}
+For example, with $M=1$, $\mathbf r=(10,0,0)$ and $\mathbf d=(-1,1,0)$,
+we obtain $\alpha=3\pi/4$, $b\approx7.90569$ and $v_0\approx0.0894427$.
+The positive derivative means that the radius initially decreases.
 
+At any step with $u>0$, the position relative to the black hole is
+\begin{equation}
+    \mathbf x(\phi)=
+    \frac{\mathbf e_1\cos\phi+\mathbf e_2\sin\phi}{u(\phi)}.
+\end{equation}
+
+\newpage
+\subsection{Tracing a Photon}
+\begin{enumerate}
+    \item Validate the ray, mass, escape radius and integration settings.
+    Reject zero directions and origins at or inside the horizon for $M>0$.
+    \item Normalize the direction and compute $\sin\alpha$.
+    Apply the radial tolerance of $10^{-10}$ before dividing by $\sin\alpha$.
+    \item Handle radial rays separately. For $M>0$, inward radial rays
+    are captured and outward radial rays escape. In flat spacetime a
+    radial ray continues along a straight line.
+    \item For other rays, construct the orbital basis and initial state
+    from Section~\ref{sec:convert}, then integrate using Section~\ref{sec:loop}.
+\end{enumerate}
+
+\subsection{Rendering}
+For each pixel $(x,y)$ in an image of width $W$ and height $H$,
+generate a camera ray and trace it to a final status. Map the status
+to a color and write it to the row-major buffer at index
+\[
+    i=yW+x,\qquad 0\leq x<W,\quad 0\leq y<H.
+\]
+Display the buffer once all pixels have been processed.
 \end{document}
