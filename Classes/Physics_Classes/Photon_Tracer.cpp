@@ -1,7 +1,6 @@
 #include "Photon_Tracer.h"
 
-Photon_Status trace_photon(const Ray& ray, double black_hole_mass,
-                           double step_size, double escape_radius, int max_steps) {
+Photon_Status trace_photon(const Ray& ray, double black_hole_mass, double step_size, double escape_radius, int max_steps) {
     // Validate ray
     if (ray.get_direction().get_length() == 0) return Photon_Status::INVALID;
 
@@ -26,9 +25,11 @@ Photon_Status trace_photon(const Ray& ray, double black_hole_mass,
 
     if (max_steps <= 0) return Photon_Status::INVALID;
 
-    // Now that we know that the params are valid, we start by ensuring we have a normalized direction. We then construct a new ray.
+    // Now that we know that the params are valid, we start by ensuring we have a normalized tangential and radial direction.
     const Vec3 direction = ray.get_direction().normalize();
     const Vec3 radial_direction = ray.get_origin().normalize();
+
+    // We then construct a new ray.
     Ray new_ray(ray.get_origin(), direction);
 
     // Set a tolerance for the radial calculation

@@ -1,5 +1,3 @@
-// TODO: only works for nonradial rays right now. Dividing by zero is a BIG nono.
-
 #include "Ray_To_Orbital.h"
 
 // Constructors ----------------------------------------
@@ -11,7 +9,6 @@ Ray_To_Orbital::Ray_To_Orbital(Ray ray, double black_hole_mass) : ray(ray), blac
 Ray Ray_To_Orbital::get_ray() const {
     return ray;
 }
-
 double Ray_To_Orbital::get_black_hole_mass() const {
     return black_hole_mass;
 }
