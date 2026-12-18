@@ -88,3 +88,27 @@ add_executable(test_photon_tracer
         Classes/Physics_Classes/Ray_To_Orbital.cpp)
 
 add_test(NAME PhotonTracerTest COMMAND test_photon_tracer)
+
+# Escape Direction Test
+add_executable(test_escape_direction
+        Tests/Test_Scripts/test_escape_direction.cpp
+        Classes/Physics_Classes/Photon_Tracer.cpp
+        Classes/Physics_Classes/Integrator.cpp
+        Classes/Physics_Classes/Ray_To_Orbital.cpp
+        Classes/Renderer_Classes/Ray.cpp
+        Classes/Renderer_Classes/Vec3.cpp
+)
+
+add_test(NAME EscapeDirectionTest COMMAND test_escape_direction)
+
+# Escape Convergence Test
+add_executable(test_escape_convergence
+        Tests/Test_Scripts/test_escape_convergence.cpp
+        Classes/Physics_Classes/Photon_Tracer.cpp
+        Classes/Physics_Classes/Integrator.cpp
+        Classes/Physics_Classes/Ray_To_Orbital.cpp
+        Classes/Renderer_Classes/Ray.cpp
+        Classes/Renderer_Classes/Vec3.cpp
+)
+
+add_test(NAME EscapeConvergenceTest COMMAND test_escape_convergence)

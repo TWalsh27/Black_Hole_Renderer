@@ -1,0 +1,77 @@
+The following tests document the numerical accuracy and error of Schwarzschild deflection in flat and curved spacetime.
+
+Initial conditions unless stated otherwise:
+Origin: (10, 0, 0)
+Mass: 1.0
+Step Size: 0.0001
+Escape Radius: 1600
+Max Steps: 200000
+
+
+
+
+[PASS] 1.1 Outward photon
+Expected Direction: (0.6339069000742515, 0.7734093625230126, 0)
+Actual Direction: (0.6339068697493385, 0.7734093873781176, 0)
+Direction Error: 3.920939419653503e-08
+Norm Error: 0
+
+[PASS] 1.2 Nearly radial outward photon
+Expected Direction: (0.9757258498141189, 0.2189955844406812, 0)
+Actual Direction: (0.9757258496594535, 0.2189955851297863, 0)
+Direction Error: 7.062487032935769e-10
+Norm Error: 0
+
+[PASS] 1.3 Inward photon with turning point
+Expected Direction: (-0.9999810678288756, 0.006153371744135131, 0)
+Actual Direction: (-0.9999810680757003, 0.006153331632665714, 0)
+Direction Error: 4.01122288235508e-08
+Norm Error: 1.110223024625157e-16
+
+[PASS] 1.4 Strong gravitational deflection
+Expected Direction: (-0.1534484533132632, -0.9881566536616384, 0)
+Actual Direction: (-0.1534484388189644, -0.9881566559124229, -0)
+Direction Error: 1.466801718072283e-08
+Norm Error: 1.110223024625157e-16
+
+[PASS] 1.5 Near-critical escaping photon
+Expected Direction: (-0.6838462307890156, 0.7296261595061243, 0)
+Actual Direction: (-0.6838462387625255, 0.7296261520329071, 0)
+Direction Error: 1.092821275552122e-08
+Norm Error: 0
+
+[PASS] 1.6 Rotated orbital plane
+Expected Direction: (-0.9999810678288756, 0, 0.006153371744135131)
+Actual Direction: (-0.9999810680757003, 0, 0.006153331632665714)
+Direction Error: 4.01122288235508e-08
+Norm Error: 1.110223024625157e-16
+
+
+Step-Size Refinement Tests
+
+Step Size: 0.08
+Error: 2.974588945694284e-05
+
+Step Size: 0.04
+Error: 9.496694367942563e-06
+
+Step Size: 0.02
+Error: 5.690246587215247e-07
+
+Step Size: 0.01
+Error: 1.487151545215766e-09
+
+[PASS] Refinement from 0.08 to 0.04 | Observed order: 1.647192988974962
+[PASS] Refinement from 0.04 to 0.02 | Observed order: 4.060862345802232
+[PASS] Refinement from 0.02 to 0.01 | Observed order: 8.579795693101321
+[PASS] Final direction accuracy
+[PASS] At least 100x total error reduction
+
+==============================
+Numerical Validation Summary
+==============================
+[PASS] Escape-radius convergence
+[PASS] Schwarzschild deflection
+[PASS] Step-size refinement
+
+All numerical validation tests passed.

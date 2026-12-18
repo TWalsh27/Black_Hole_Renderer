@@ -1,0 +1,41 @@
+The following tests are to ensure that recent changes made to the Photon_Tracer function compute the correct photon states and final directions.
+
+Initial conditions unless stated otherwise:
+Origin: (10, 0, 0);
+
+Finite Radius Orbital State:
+    Final u: 0.00953347;
+    Final v: -0.126138;
+    Final Angle: 3.06;
+
+Asymptotic Final Escape Angle: Final Angle - (Final u / Final v)
+
+
+
+
+[PASS] 1.1 Flat spacetime inward radial photon
+  Direction error: 0
+[PASS] 1.2 Flat spacetime outward radial photon
+  Direction error: 0
+[PASS] 1.3 Flat spacetime non-normalized radial photon
+  Direction error: 0
+[PASS] 2.1 Schwarzschild outward radial photon
+[PASS] 2.2 Schwarzschild inward radial photon
+[PASS] 3.1 Nonradial escape in XY plane
+[PASS] 3.2 Nonradial escape in XZ plane
+[PASS] 3.3 Reflected escape in XY plane
+[PASS] 3.4 Reflected escape in XZ plane
+[PASS] 3.5 Non-normalized nonradial photon
+[PASS] 4.1 Captured nonradial photon
+[PASS] 4.2 Invalid zero-length direction
+[PASS] 4.3 Invalid negative mass
+[PASS] 4.4 Invalid origin inside event horizon
+[PASS] 5.1 Unresolved photon has no escape direction
+[PASS] 6.1 Flat spacetime inward nonradial photon
+  Direction error: 9.685164344987228e-05
+[PASS] 6.2 Flat spacetime outward nonradial photon
+  Direction error: 9.339407173158585e-05
+[PASS] 6.3 Flat spacetime tangential photon
+  Direction error: 0.0002503331391994115
+[PASS] 6.4 Flat spacetime arbitrary 3D photon
+  Direction error: 0.0002549182221509941

@@ -1,0 +1,31 @@
+The following tests are to ensure that recent changes made to the Photon_Tracer function compute convergence orders within an expected interval.
+We also test various escape radii and record their escape direction against an expected value. This is denoted as "Error" below.
+
+Initial conditions unless stated otherwise:
+
+Origin: (10, 0, 0)
+Direction: (-1, 1, 0)
+Ray: (origin, direction)
+Mass: 0.0
+Step size: 0.0001
+Max Steps: 100000
+Expected Order: 3.0
+Order Tolerance: 0.1
+
+
+
+
+7: Escape radius: 100
+7: Error: 0.000118006
+7: Escape radius: 200
+7: Error: 1.46628e-05
+7: Escape radius: 400
+7: Error: 1.81578e-06
+7: Escape radius: 800
+7: Error: 2.26738e-07
+7: Escape radius: 1600
+7: Error: 2.82889e-08
+7: Radius 100 -> 200 | Observed order: 3.00863
+7: Radius 200 -> 400 | Observed order: 3.0135
+7: Radius 400 -> 800 | Observed order: 3.00149
+7: Radius 800 -> 1600 | Observed order: 3.00272

@@ -216,9 +216,9 @@ int main(int argc, char* argv[]) {
 
             uint32_t pixel;
 
-            Photon_Status status = trace_photon(ray, mass, step_size, escape_radius, max_steps);
+            Photon_Data data = trace_photon(ray, mass, step_size, escape_radius, max_steps);
             
-            switch (status) {
+            switch (data.status) {
                 case Photon_Status::CAPTURED: // Black
                     pixel = CAPTURED_COLOR;
                     num_captured++;

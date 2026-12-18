@@ -37,7 +37,7 @@ std::string photon_status_to_string(const Photon_Status status) {
 bool run_test_case(const PhotonTracerTestCase& test_case) {
     const Ray ray(test_case.origin, test_case.direction);
 
-    const Photon_Status actual_status = trace_photon(
+    const Photon_Data data = trace_photon(
         ray,
         test_case.mass,
         test_case.step_size,
@@ -45,12 +45,12 @@ bool run_test_case(const PhotonTracerTestCase& test_case) {
         test_case.max_steps
     );
 
-    const bool passed = actual_status == test_case.expected_status;
+    const bool passed = data.status == test_case.expected_status;
 
     std::cout << "[" << (passed ? "PASS" : "FAIL") << "] "
               << test_case.name
               << " | expected: " << photon_status_to_string(test_case.expected_status)
-              << ", actual: " << photon_status_to_string(actual_status)
+              << ", actual: " << photon_status_to_string(data.status)
               << std::endl;
 
     return passed;
